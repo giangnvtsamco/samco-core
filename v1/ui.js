@@ -1,4 +1,4 @@
-/* samco-core · ui.js · v1.1
+/* samco-core · ui.js · v1.2
    Hàm giao diện dùng chung: thông báo, định dạng, chống chèn mã, bỏ dấu, ảnh, file. */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -71,11 +71,23 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 
-/* Chân trang: tên app · phiên bản · bản quyền. Tự báo khi có bản mới (đọc version.json của app). */
+/* Chân trang: tên app · phiên bản · máy chủ · bản quyền. Tự báo khi có bản mới (đọc version.json của app).
+   v1.2: hiện phiên bản Apps Script (máy chủ) sau lần gọi đầu tiên; máy chủ cũ hơn giao diện (khác số thứ 2, VD 1.11 < 1.12) thì ghi đỏ "chưa cập nhật". */
+function verSo(v) { return String(v || '').split('.').slice(0, 2).map(Number); }
+function mayChuCu(server, ui) { const a = verSo(server), b = verSo(ui); return a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]); }
 function appFoot(name, ver, box) {
   const f = box || document.body.appendChild(document.createElement('footer'));
   f.classList.add('app-foot');
-  f.innerHTML = esc(name) + ' · phiên bản ' + esc(ver) + '<br>© ' + new Date().getFullYear() + ' VinFast SAMCO Bình Tân · Lưu hành nội bộ';
+  f.innerHTML = esc(name) + ' · phiên bản ' + esc(ver) + '<span class="api-v"></span><br>© ' + new Date().getFullYear() + ' VinFast SAMCO Bình Tân · Lưu hành nội bộ';
+  const showV = v => {
+    const s = f.querySelector('.api-v'); if (!s || !v) return;
+    const cu = mayChuCu(v, ver);
+    s.textContent = ' · máy chủ ' + v + (cu ? ' (chưa cập nhật)' : '');
+    s.style.color = cu ? 'var(--bad)' : '';
+    s.style.fontWeight = cu ? '700' : '';
+  };
+  showV(window.API_V);
+  document.addEventListener('api-v', e => showV(e.detail));
   const check = () => fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
     if (!j || !j.v || j.v === ver || document.querySelector('.upd-bar')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'upd-bar'; b.textContent = 'Đã có bản mới · bấm để tải lại';

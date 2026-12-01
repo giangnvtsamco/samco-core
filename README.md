@@ -22,5 +22,6 @@ Nạp theo **phiên bản**, không nạp file ở thư mục gốc:
 - File ở thư mục gốc giữ lại để app cũ (nếu còn) không bị lỗi; không sửa nữa.
 
 ## Phiên bản
+- v1.2 (12/2026): chân trang hiện phiên bản máy chủ (Apps Script trả `v` trong mỗi phản hồi); máy chủ cũ hơn giao diện thì ghi đỏ "chưa cập nhật". `api.js` lưu `window.API_V`, phát sự kiện `api-v`. Không đổi hàm cũ.
 - v1.1 (17/11/2026): thêm `appFoot()` (chân trang phiên bản + tự báo khi có bản mới, đọc `version.json` của app) và kiểu `.app-foot`, `.upd-bar`. Không đổi hàm cũ.
 - v1 (11/2026): bản đầu, App Sale và Xe Demo dùng.
